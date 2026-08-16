@@ -1,286 +1,227 @@
-#  Uncensored AI Studio
+# Uncensored Local Studio
 
-<p align="center">
-  <strong>A premium, zero-configuration local AI studio and offline GUI for Stable Diffusion (Image Generation), LLMs (Chat), Whisper (Speech-to-Text), and Kokoro (Text-to-Speech). Powered by hardware-accelerated GPU and NPU execution on Windows, Linux, and macOS.</strong>
-</p>
+A self-contained, offline desktop application and GUI for running local AI models: Stable Diffusion (Image Generation), LLMs (Text Chat), Whisper (Speech-to-Text), and Kokoro (Text-to-Speech). Supports hardware acceleration via CUDA, ROCm, Vulkan, Metal, and OpenVINO NPU across Windows, Linux, and macOS.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Offline-100%25-green?style=for-the-badge&logo=offline" alt="100% Offline" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Platforms" />
-  <img src="https://img.shields.io/badge/License-MIT-orange?style=for-the-badge" alt="License" />
-</p>
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platforms: Windows | Linux | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-informational)](https://github.com/Alex-web-codes/Local-LLM)
 
-<p align="center">
-  🎥 <strong>Watch the Setup & Demo Video:</strong> <a href="https://youtu.be/yeFvP3SWMak">https://youtu.be/yeFvP3SWMak</a>
-</p>
-
-<p align="center">
-  <a href="https://youtu.be/yeFvP3SWMak">
-    <img src="https://img.youtube.com/vi/yeFvP3SWMak/maxresdefault.jpg" alt="Uncensored AI Studio Video Tutorial" width="800" style="border-radius: 8px;" />
-  </a>
-</p>
+[Setup & Demo Video](https://youtu.be/yeFvP3SWMak)
 
 ---
 
+## Table of Contents
 
-## 📖 Table of Contents
-* [What is Uncensored AI Studio?](#what-is-uncensored-ai-studio)
-* [Key Features](#key-features)
-* [Workspace & Engine Architecture](#workspace-architecture)
-* [Supported Models](#supported-models)
-* [Folder Architecture](#folder-architecture)
-* [Getting Started](#getting-started)
-  * [Windows Setup](#windows-setup)
-  * [Linux Setup](#linux-setup)
-  * [macOS Setup](#macos-setup)
-* [Hardware Compatibility & Acceleration](#hardware-compatibility-acceleration)
-* [Troubleshooting & FAQ](#troubleshooting-faq)
-* [Building From Source](#building-from-source)
-* [Licensing](#licensing)
-
----
-
-## <a id="what-is-uncensored-ai-studio"></a>📖 What is Uncensored AI Studio?
-
-**Uncensored AI Studio** is a completely offline, zero-setup, self-contained AI studio for Windows, Linux, and macOS. Unlike cloud-based AI systems, it runs entirely on your own hardware with no censorship, tracking, subscriptions, or login requirements.
-
-It unifies four major local AI capabilities into one high-performance desktop interface:
-1. **🎨 Image Generation (Stable Diffusion):** Generate and edit high-quality images offline using `.safetensors`, `.gguf`, or `.ckpt` model weights.
-2. **💬 Text Chat (LLMs):** Converse privately with open-source language models (GGUF format) powered by official, high-performance `llama.cpp` backends.
-3. **🎙️ Speech-to-Text (Whisper):** Transcribe voice recordings and speech to text in real-time with an integrated `whisper.cpp` engine.
-4. **🗣️ Text-to-Speech (Kokoro TTS):** Convert text outputs into highly natural, lifelike vocal audio offline using the `Kokoro-82M` ONNX model.
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Architecture & Workspaces](#architecture--workspaces)
+- [Supported Models](#supported-models)
+- [Directory Structure](#directory-structure)
+- [Quick Start](#quick-start)
+  - [Windows](#windows)
+  - [Linux](#linux)
+  - [macOS](#macos)
+- [Hardware Acceleration & Compatibility](#hardware-acceleration--compatibility)
+- [Troubleshooting & FAQ](#troubleshooting--faq)
+- [Building From Source](#building-from-source)
+- [License & Credits](#license--credits)
 
 ---
 
-## <a id="key-features"></a>🌟 Key Features
+## Overview
 
-*   **100% Offline & Private:** Run inferences locally. No internet, telemetry, cloud logging, or API keys required.
-*   **Zero-Install Portability:** Entire runtime (Node.js, models, GPU backends) is self-contained. Zero global system environment changes.
-*   **Auto-Configured Acceleration:** Auto-detects hardware specs to load CUDA (Nvidia), ROCm (AMD), Vulkan (Intel/AMD/NVIDIA), Metal (macOS), or OpenVINO (Intel NPU) backends.
-*   **Integrated Model Manager:** Paste Hugging Face URLs to download weights directly, or drag-and-drop local weights to import them.
-*   **Live Performance Monitor:** Track CPU, RAM, GPU, and VRAM utilization in real-time directly inside the web UI.
-*   **Local Output Gallery:** Saves generated images side-by-side with prompt parameters and metadata JSON files.
+**Uncensored Local Studio** is a privacy-first, offline workspace that executes generative AI models directly on local hardware without cloud API dependencies, telemetry, or account requirements.
 
----
+It integrates four local engines into a unified studio interface:
 
-## <a id="workspace-architecture"></a>⚙️ Workspace & Engine Architecture
-
-To avoid exhausting system RAM or VRAM, text and image engines are mutually exclusive by default. You can switch between workspaces inside the UI:
-
-*   **Image Generation Workspace:** Uses a dedicated `stable-diffusion.cpp` backend node. Model weights are stored in `app/models/`.
-*   **Text Chat Workspace:** Uses a portable `llama.cpp` server backend. Model weights (.gguf) are stored in `app/llm-models/`. A small Qwen2.5 Coder starter model can be downloaded directly from the Text Chat panel.
-*   **Speech Worker (Whisper):** Runs a localized `whisper-cli` process to convert your vocal input to text.
-*   **Audio Output (Kokoro TTS):** Utilizes `kokoro-js` locally on the server side to read responses in natural voices.
+1. **Image Generation (Stable Diffusion)**: Generate images using `.safetensors`, `.gguf`, or `.ckpt` weights via `stable-diffusion.cpp`.
+2. **Text Chat (LLMs)**: Chat privately with open-source language models in GGUF format powered by `llama.cpp`.
+3. **Speech-to-Text (Whisper)**: Transcribe voice recordings and speech input using `whisper.cpp`.
+4. **Text-to-Speech (Kokoro TTS)**: Generate vocal audio output offline using the `Kokoro-82M` ONNX model.
 
 ---
 
-## <a id="supported-models"></a>Supported Models
+## Key Features
 
-The app is designed around single-file local models that can be loaded directly by the bundled backend engines.
+- **100% Offline Execution**: Runs entirely on local hardware with zero network calls, cloud logging, or API keys.
+- **Portable Architecture**: Bundled Node.js runtime and engine binaries execute without modifying global system environment variables.
+- **Automatic Hardware Detection**: Configures CUDA (NVIDIA), ROCm (AMD), Vulkan (Cross-vendor), Metal (macOS), or OpenVINO (Intel NPU) backends based on host hardware.
+- **Model Management**: Import local weights via file picker or download model checkpoints directly from Hugging Face URLs.
+- **System Telemetry Monitoring**: Real-time tracking of CPU, System RAM, GPU, and VRAM utilization.
+- **Local Asset Management**: Automatically saves output images alongside full generation parameters and metadata JSON files.
 
-### Image generation
+---
 
-| Model type | Supported | Put files in | Notes |
+## Architecture & Workspaces
+
+To optimize system memory consumption, text chat and image generation engines run in dedicated, mutually exclusive workspaces:
+
+- **Image Generation Workspace**: Executes a dedicated `stable-diffusion.cpp` backend binary. Model weights are located in `app/models/`.
+- **Text Chat Workspace**: Executes a portable `llama.cpp` server backend. GGUF model weights are located in `app/llm-models/`.
+- **Speech Engine**: Runs a localized `whisper-cli` process for speech recognition.
+- **Audio Output Engine**: Executes server-side `kokoro-js` for offline text-to-speech synthesis.
+
+---
+
+## Supported Models
+
+### Image Generation Models
+
+| Model Type | Supported | Target Directory | Notes |
 | :--- | :--- | :--- | :--- |
-| Stable Diffusion 1.5 checkpoints | Yes | `app/models/` | Best compatibility. Use `.safetensors` or `.ckpt` files. |
-| SDXL checkpoints | Yes | `app/models/` | Supported as single-file checkpoints. Requires more RAM/VRAM than SD 1.5. |
-| Single-file SD/SDXL GGUF checkpoints | Limited | `app/models/` | Only complete single-file checkpoints are supported. |
-| OpenVINO image model folders | Intel NPU only | `app/openvino-models/` | Download from the Model Manager after running the OpenVINO setup. |
-| CoreML image models | Apple Silicon only | `app/models/` | Requires macOS on Apple Silicon and the CoreML setup path. |
-| Flux, HiDream, Hunyuan, Wan, Qwen Image, Z-Image workflows | No | N/A | These usually require separate diffusion, VAE, and text encoder files and are not one-click checkpoint loads in this app. |
-| LoRA, ControlNet, VAE-only, text-encoder-only, or diffusion-only files | No | N/A | Companion files are not loaded as standalone image models. |
+| Stable Diffusion 1.5 | Yes | `app/models/` | Use `.safetensors` or `.ckpt` files. |
+| SDXL Checkpoints | Yes | `app/models/` | Single-file SDXL checkpoints. Requires 8GB+ VRAM. |
+| Single-file SD/SDXL GGUF | Limited | `app/models/` | Only complete single-file checkpoints are supported. |
+| OpenVINO Image Models | Intel NPU only | `app/openvino-models/` | Download via Model Manager after running OpenVINO setup. |
+| CoreML Image Models | Apple Silicon | `app/models/` | Requires macOS Apple Silicon and CoreML setup. |
+| Multi-file Workflows (Flux, SD3, Wan) | No | N/A | Multi-file diffusion pipelines requiring separate text encoders are not supported as single-click loads. |
 
-Known-good image models available from the Model Manager:
+#### Pre-configured Models (Model Manager)
 
-| Name | Filename | Type | Approx. size | Recommended use |
+| Name | Filename | Format | Size | Recommended Use |
 | :--- | :--- | :--- | :--- | :--- |
-| Juggernaut XL v9 Lightning | `Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors` | SDXL | 6.6 GB | High-quality photorealism on mid/high tier machines. |
-| DreamShaper XL Lightning | `DreamShaperXL_Lightning.safetensors` | SDXL | 6.6 GB | General SDXL images, fantasy, renders, and illustration. |
-| DreamShaper 8 | `DreamShaper_8_pruned.safetensors` | SD 1.5 | 2.1 GB | Faster, lower-memory image generation. |
-| CyberRealistic V8 | `CyberRealistic_V8_FP16.safetensors` | SD 1.5 | 2.0 GB | Realistic SD 1.5 images and lower-memory systems. |
-| Rev Animated | `rev-animated-v1-2-2.safetensors` | SD 1.5 | 2.0 GB | Stylized/anime SD 1.5 images. |
-| LCM DreamShaper OpenVINO | `OpenVINO/LCM_Dreamshaper_v7-fp16-ov` | OpenVINO | 2.7 GB | Intel Core Ultra NPU test model. |
+| Juggernaut XL v9 Lightning | `Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors` | SDXL | 6.6 GB | High-detail photorealism. |
+| DreamShaper XL Lightning | `DreamShaperXL_Lightning.safetensors` | SDXL | 6.6 GB | General SDXL rendering and artwork. |
+| DreamShaper 8 | `DreamShaper_8_pruned.safetensors` | SD 1.5 | 2.1 GB | Low-memory, fast generation. |
+| CyberRealistic V8 | `CyberRealistic_V8_FP16.safetensors` | SD 1.5 | 2.0 GB | Realistic SD 1.5 portraits. |
+| Rev Animated | `rev-animated-v1-2-2.safetensors` | SD 1.5 | 2.0 GB | Illustration and stylized output. |
+| LCM DreamShaper OpenVINO | `OpenVINO/LCM_Dreamshaper_v7-fp16-ov` | OpenVINO | 2.7 GB | Intel Core Ultra NPU testing. |
 
-### Text, speech, and TTS
+### Text, Speech, and TTS Models
 
-| Workspace | Supported model files | Put files in | Notes |
+| Engine | Supported Files | Target Directory | Notes |
 | :--- | :--- | :--- | :--- |
-| Text Chat | `.gguf` llama.cpp models | `app/llm-models/` | Use single-file GGUF chat/instruct models. Vision models may also require a matching `mmproj` file. |
-| Speech-to-Text | whisper.cpp `.bin` models | `app/speech-models/` | Use Whisper GGML/whisper.cpp model files. |
-| Text-to-Speech | Kokoro `.json` manifests and model assets | `app/tts-models/` / `app/tts-runtime/` | Use the built-in Kokoro setup and Model Manager entries. |
-
-> [!NOTE]
-> Linux release binaries are built for Ubuntu 24.04-era systems and require `glibc 2.38+` plus `GLIBCXX_3.4.32+`. On older Ubuntu/Debian VMs, a model such as CyberRealistic may be valid but the backend can still fail before loading it. Upgrade the VM OS or build the backend from source.
+| Text Chat | GGUF models (`.gguf`) | `app/llm-models/` | Single-file GGUF chat/instruct models. Vision models require matching `mmproj`. |
+| Speech Recognition | GGML models (`.bin`) | `app/speech-models/` | Official `whisper.cpp` model files. |
+| Text-to-Speech | ONNX manifests & assets | `app/tts-models/` | Configured via built-in Kokoro setup. |
 
 ---
 
-## <a id="folder-architecture"></a>📁 Folder Architecture
+## Directory Structure
 
-```
-Uncensored-AI-Studio/
-├── windows.bat                # Windows Launcher (Double-click entrypoint)
-├── linux.sh                   # Linux Launcher (Terminal entrypoint)
-├── mac.sh                     # macOS Launcher (Terminal entrypoint)
-├── LICENSE                    # MIT Open Source License
-├── .gitignore                 # Excludes models and output images from version control
-├── README.md                  # Detailed system documentation
+```text
+Uncensored-Local-Studio/
+├── windows.bat                # Windows Launcher
+├── linux.sh                   # Linux Launcher
+├── mac.sh                     # macOS Launcher
+├── LICENSE                    # MIT License
+├── .gitignore                 # Version control exclusions
+├── README.md                  # Project documentation
 ├── scripts/
-│   ├── setup/                 # Platform setup and backend installers
-│   ├── reset/                 # Clean install & environment repair
-│   ├── server/                # UI web server and backend lifecycle manager
+│   ├── setup/                 # Platform installers and backend setup scripts
+│   ├── reset/                 # Environment repair & cache cleanup scripts
+│   ├── server/                # Express server and backend process manager
 │   ├── workers/               # Local worker processes
-│   ├── build/                 # Optional source build helpers
-│   └── config/                # Runtime configuration catalogs
+│   ├── build/                 # Source compilation scripts
+│   └── config/                # Backend catalog definitions
 └── app/
-    ├── frontend/              # UI source code (Vite + React)
-    ├── models/                # Place image weights here (.safetensors, .gguf, .ckpt)
-    ├── llm-models/            # Place text GGUF weights here
-    └── outputs/               # Saved images and parameters metadata
+    ├── frontend/              # Web UI source (Vite + React)
+    ├── models/                # Image model weights (.safetensors, .gguf, .ckpt)
+    ├── llm-models/            # Text model weights (.gguf)
+    └── outputs/               # Saved images and metadata
 ```
 
 ---
 
-## <a id="getting-started"></a>🚀 Getting Started
-
-Ensure you have a modern web browser installed. Follow the quick guide below for your platform:
-
-### Windows Setup
-
-1. **Launch:** Double-click **`windows.bat`**.
-   > [!NOTE]
-   > On the first run, the script will automatically download a portable Node.js runtime and configure pre-compiled GPU/CPU backend binaries.
-2. **Add Models:** Drop `.safetensors`, `.gguf`, or `.ckpt` weights into `app/models/` (or download them via the **Model Manager** tab in the UI).
-3. **Generate:** Open `http://localhost:1420` in your browser, select your model, and write a prompt.
-
-### Linux Setup
-
-1. **Make executable:** Open a terminal in the project folder and make the script executable:
-   ```bash
-   chmod +x linux.sh
-   ```
-2. **Launch:** Run **`./linux.sh`**.
-   - **NVIDIA GPU Users:** You will be prompted to set up the high-performance **CUDA** backend (downloads prebuilt or automatically compiles from source as a fallback).
-   - **AMD Radeon Performance:** Run with **`./linux.sh --max-perf`** to add the ROCm backend (~1.3 GB download).
-   - **Intel Core Ultra NPU:** Run with **`./linux.sh --setup-openvino`** to configure Intel NPU support (requires Intel Linux NPU driver).
-3. **Add Models:** Drop your weights into `app/models/` or download them via the **Model Manager** tab.
-4. **Generate:** Open `http://localhost:1420` in your browser.
-
-### macOS Setup
-
-1. **Make executable:** Open a terminal in the project folder and make the script executable:
-   ```bash
-   chmod +x mac.sh
-   ```
-2. **Launch:** Run **`./mac.sh`**.
-   > [!IMPORTANT]
-   > The prebuilt macOS backend is optimized for **Apple Silicon (M1 or newer)** and uses **Metal** GPU acceleration. *(macOS Intel hardware is completely unsupported)*.
-3. **Add Models:** Drop your weights into `app/models/` or download them via the **Model Manager** tab.
-4. **Generate:** Open `http://localhost:1420` in your browser.
-
----
-
-## <a id="hardware-compatibility-acceleration"></a>🖥️ Hardware Compatibility & Acceleration
+## Quick Start
 
 ### Windows
 
-| GPU Vendor | Tech | Status | Notes |
-| :--- | :--- | :--- | :--- |
-| **Nvidia** | CUDA | ✅ Native | Maps `sd-cuda.exe` with Nvidia SDK 12 optimizations. |
-| **AMD Radeon** | Vulkan | ✅ Native | Maps `sd-vulkan.exe` with Vulkan API acceleration. |
-| **Intel Arc** | Vulkan | ✅ Native | Maps `sd-vulkan.exe` for Intel hardware. |
-| **Integrated / None** | CPU | ⚠️ Fallback | Runs on logical CPU threads (slow). |
+1. Double-click `windows.bat` in the project root.
+   - On initial launch, the script configures portable Node.js runtime and backend binaries.
+2. Place `.safetensors` or `.gguf` model files into `app/models/` or `app/llm-models/` (or download via Model Manager in the UI).
+3. Access the studio at `http://localhost:1420`.
 
 ### Linux
 
-| GPU Vendor | Primary | Fallback | Notes |
-| :--- | :--- | :--- | :--- |
-| **NVIDIA** | CUDA / Vulkan | Vulkan / CPU | Auto-detects NVIDIA. Prompt-driven CUDA setup downloads prebuilt or compiles from source. Falls back to Vulkan for GTX. |
-| **AMD Radeon** | ROCm | Vulkan | ROCm provides best AMD performance when host ROCm drivers are available. |
-| **Intel Arc / integrated** | Vulkan | CPU | Cross-vendor Vulkan support. |
-| **Intel Core Ultra NPU** | OpenVINO NPU | CPU | Requires the Intel Linux NPU driver, kernel 6.6+, Python 3, and `./linux.sh --setup-openvino`. |
-| **Integrated / None** | CPU | — | Runs on logical CPU threads (slow). |
+1. Grant execution permissions:
+   ```bash
+   chmod +x linux.sh
+   ```
+2. Run launcher:
+   ```bash
+   ./linux.sh
+   ```
+   - **NVIDIA GPU**: Select CUDA backend when prompted.
+   - **AMD GPU (ROCm)**: Run `./linux.sh --max-perf` for ROCm acceleration.
+   - **Intel NPU**: Run `./linux.sh --setup-openvino` for Intel NPU support.
+3. Access the studio at `http://localhost:1420`.
 
 ### macOS
 
-| Hardware | Primary | Fallback | Notes |
+1. Grant execution permissions:
+   ```bash
+   chmod +x mac.sh
+   ```
+2. Run launcher:
+   ```bash
+   ./mac.sh
+   ```
+   - Optimized for **Apple Silicon (M1/M2/M3/M4)** using Metal acceleration.
+3. Access the studio at `http://localhost:1420`.
+
+---
+
+## Hardware Acceleration & Compatibility
+
+### Windows Matrix
+
+| Vendor | Backend | Acceleration | Notes |
 | :--- | :--- | :--- | :--- |
-| **Apple Silicon (M1 or newer)** | Metal | CPU | Uses the official Darwin arm64 stable-diffusion.cpp backend. |
+| NVIDIA | CUDA | Hardware | Uses CUDA 12 backend binaries (`sd-cuda.exe`). |
+| AMD | Vulkan | Hardware | Uses Vulkan API binaries (`sd-vulkan.exe`). |
+| Intel Arc | Vulkan | Hardware | Uses Vulkan API binaries (`sd-vulkan.exe`). |
+| CPU Only | Host CPU | Threaded CPU | Fallback multi-threaded CPU execution. |
 
-> [!IMPORTANT]
-> **System Requirements & Notes:**
-> - **64-bit Windows 10 or Windows 11** is required for the portable Node.js 22 runtime used by the Windows launcher.
-> - **glibc 2.38 or newer** is required for the prebuilt Linux backends (Ubuntu 24.04, Fedora 40+, etc.). The setup script will warn you if your glibc is older.
-> - **Linux runtime libraries:** The prebuilt backends require `libgomp.so.1`; Vulkan additionally requires `libvulkan.so.1` and a working GPU driver. The setup script now checks these before installing a backend and prints the exact distro package command when one is missing.
-> - **Linux OpenVINO NPU:** Intel Core Ultra, x86_64 Linux, kernel 6.6+, a working `/dev/accel/accel0` device, Python 3 with `venv`, and the Intel Linux NPU driver are required.
+### Linux Matrix
 
----
+| Vendor | Backend | Fallback | Notes |
+| :--- | :--- | :--- | :--- |
+| NVIDIA | CUDA | Vulkan / CPU | Auto-detects driver. Compiles CUDA if needed. |
+| AMD | ROCm | Vulkan | Uses ROCm when host drivers are installed. |
+| Intel Arc | Vulkan | CPU | Standard Vulkan execution. |
+| Intel NPU | OpenVINO | CPU | Requires Intel Linux NPU drivers and Linux Kernel 6.6+. |
 
-## <a id="troubleshooting-faq"></a>🛠️ Troubleshooting & FAQ
+### macOS Matrix
 
-<details>
-  <summary><strong> Reset Environment: If a build fails or you want to clear dependencies</strong></summary>
-  <p>Run <code>scripts/reset/reset.ps1</code> (Windows) or <code>scripts/reset/reset.sh</code> (Linux/macOS). This will clear temporary compilation and package caches to repair your environment. <em>(Note: This preserves your model weights and generated output images).</em></p>
-</details>
-
-<details>
-  <summary><strong> Linux backends fail to start with <code>GLIBC_2.38 not found</code></strong></summary>
-  <p>The prebuilt binaries require glibc 2.38+ (e.g. Ubuntu 24.04). If your distribution uses an older glibc version, you can upgrade your operating system or compile the backend from source (see the <a href="#building-from-source">Building From Source</a> guide below).</p>
-</details>
-
-<details>
-  <summary><strong> Port Conflicts: Default port address already busy</strong></summary>
-  <p>The web user interface runs on port <code>1420</code> by default. The GPU backend manager attempts to bind to port <code>8080</code> first, then automatically detects and falls back to a free system port if <code>8080</code> is already occupied.</p>
-</details>
-
-<details>
-  <summary><strong> Linux ROCm not loading for AMD Radeon GPUs</strong></summary>
-  <p>Ensure your AMD GPU hardware and host kernel are fully compatible with ROCm 7.13. If ROCm fails to initialize correctly, the application will automatically fall back to Vulkan acceleration.</p>
-</details>
-
-<details>
-  <summary><strong> Linux uses the integrated GPU instead of the discrete GPU</strong></summary>
-  <p>On dual-GPU Linux systems, Vulkan device order can put the integrated Intel GPU at <code>vulkan0</code> and the discrete AMD/NVIDIA GPU at <code>vulkan1</code>. The launcher now tries to prefer a discrete Vulkan device when <code>vulkaninfo --summary</code> is available. To force a device manually, start the app with <code>SD_VULKAN_DEVICE=vulkan1 ./linux.sh</code> or use another index such as <code>vulkan0</code>/<code>vulkan2</code>.</p>
-</details>
-
-<details>
-  <summary><strong> Windows exits with code <code>3221225781</code> (0xC0000135)</strong></summary>
-  <p>This code means Windows could not locate a required backend DLL:</p>
-  <ul>
-    <li><strong>For AMD/Intel Vulkan:</strong> Update your GPU driver to one with full Vulkan runtime support, then rerun the setup script to restore <code>app/backend/win/vulkan/</code>.</li>
-    <li><strong>For NVIDIA CUDA:</strong> Install or update your NVIDIA graphics driver, then rerun the setup script to restore the CUDA runtime DLLs.</li>
-  </ul>
-</details>
-
-<details>
-  <summary><strong> Generation shows "server is not responding or crashed"</strong></summary>
-  <p>This indicates that the local backend engine process terminated. Check your launch terminal (where you executed <code>windows.bat</code>, <code>./linux.sh</code>, or <code>./mac.sh</code>) for the exact console error. Common causes include glibc version mismatches, missing Vulkan drivers, or system out-of-memory (OOM) issues.</p>
-</details>
+| Hardware | Backend | Notes |
+| :--- | :--- | :--- |
+| Apple Silicon | Metal | Native Apple Silicon GPU acceleration. |
 
 ---
 
-## <a id="building-from-source"></a>🔨 Building From Source
+## Troubleshooting & FAQ
 
-The setup script (`scripts/setup/setup.sh`) now automates building and setting up the CUDA backend from source when selected. If you want to manually build all backends (CPU, Vulkan, and CUDA) at once, you can run the included `scripts/build/build_from_source.sh` script.
+**Environment Reset**  
+Run `scripts/reset/reset.ps1` (Windows) or `scripts/reset/reset.sh` (Linux/macOS) to clear cached build artifacts and repair dependencies without deleting models or generated output files.
 
-For macOS, the included `scripts/build/build_from_source.sh` builds the Metal backend and copies it to `app/backend/mac/sd`.
+**Port Conflicts**  
+The web UI runs on port `1420`. The backend process manager binds to port `8080` by default and falls back to an open system port if `8080` is in use.
 
-### Requirements
-- `git`, `cmake`, `make` (or `ninja`), and a C++17 compiler (`g++` / `clang++`).
-- For **CUDA**: the NVIDIA CUDA toolkit (`nvcc`) must be on your `PATH`.
-- For **Vulkan**: the Vulkan SDK / loader, a compatible driver, and `glslc` (Ubuntu/Debian package: `glslc`).
-- For **ROCm**: AMD ROCm development libraries.
-- For **macOS Metal**: Apple Command Line Tools or Xcode.
+**Linux GLIBC Mismatch (`GLIBC_2.38 not found`)**  
+Prebuilt Linux binaries require `glibc 2.38+` (Ubuntu 24.04+). On older Linux distributions, build the backends from source using the instructions below.
 
-### Build commands
+---
+
+## Building From Source
+
+Automated source builds can be initiated using `scripts/build/build_from_source.sh`.
+
+### System Requirements
+- C++17 compiler (`g++` / `clang++`), `cmake`, `make` or `ninja`, `git`.
+- NVIDIA CUDA Toolkit for CUDA build.
+- Vulkan SDK & `glslc` for Vulkan build.
+- Apple Command Line Tools / Xcode for Metal build.
+
+### Build Steps
 
 ```bash
-# 1. Clone upstream
+# 1. Clone upstream repository
 git clone https://github.com/leejet/stable-diffusion.cpp.git
 cd stable-diffusion.cpp
 mkdir build && cd build
 
-# 2. Configure for your backend (pick ONE)
-# CPU only
+# 2. Configure target backend
+# CPU
 cmake .. -DSD_BUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release
 
 # CUDA
@@ -289,27 +230,21 @@ cmake .. -DSD_CUDA=ON -DSD_BUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release
 # Vulkan
 cmake .. -DSD_VULKAN=ON -DSD_BUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release
 
-# ROCm
-cmake .. -DSD_HIPBLAS=ON -DSD_BUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release
-
 # macOS Metal
 cmake .. -DSD_METAL=ON -DSD_BUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release
 
-# 3. Build
-cmake --build . --config Release -j$(getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.ncpu)
+# 3. Compile
+cmake --build . --config Release -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
-# 4. Copy the binaries into this project
-cp bin/sd* /path/to/Uncensored-AI-Studio/app/backend/linux/<backend>/
+# 4. Copy binary to project folder
+cp bin/sd /path/to/Uncensored-Local-Studio/app/backend/linux/<backend>/sd-vulkan
 ```
-
-After copying, rename the server binary to match what `scripts/server/serve.cjs` expects:
-- Vulkan: `sd` → `sd-vulkan`
-- ROCm: `sd` → `sd-rocm`
-
-Then restart the app with `./linux.sh` (Linux) or `./mac.sh` (macOS).
 
 ---
 
-## <a id="licensing"></a>📝 License
+## License & Credits
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file. Bundles [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT License). Model weights are subject to their respective creators' licenses.
+- **License**: Released under the [MIT License](LICENSE).
+- **Maintainer**: Alex M
+- **Original Author**: Tech Jarves
+- **Bundled Engines**: Incorporates [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT License), [llama.cpp](https://github.com/ggerganov/llama.cpp) (MIT License), and [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (MIT License).
